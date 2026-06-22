@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>场地租赁合同 - 皮皮说</title>
+<style>
+  @page {
+    size: A4;
+    margin: 22mm 20mm 22mm 20mm;
+    @bottom-center {
+      content: "第 " counter(page) " 页 / 共 " counter(pages) " 页";
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 9pt;
+      color: #666;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Songti SC", "STSong", "SimSun", "宋体", serif;
+    color: #1a1a1a;
+    font-size: 11pt;
+    line-height: 1.85;
+    background: #fff;
+  }
+
+  /* 封面（首页）*/
+  .cover {
+    height: 253mm;             /* A4 257mm - safety 4mm */
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    page-break-after: always;
+    text-align: center;
+    border: 2.2pt double #1a1a1a;
+    padding: 14mm 14mm 12mm;
+    overflow: hidden;
+  }
+  .cover-top {
+    margin-top: 18mm;
+    width: 100%;
+  }
+  .cover-decor-top, .cover-decor-bottom {
+    width: 55%;
+    height: 1.2pt;
+    background: #1a1a1a;
+    margin: 10mm auto;
+  }
+  .cover-decor-bottom { margin-top: 14mm; }
+  .cover h1 {
+    font-family: "STSong", "SimSun", "宋体", serif;
+    font-size: 38pt;
+    font-weight: bold;
+    letter-spacing: 14pt;
+    margin: 0;
+    padding-left: 14pt; /* 视觉补偿字间距 */
+    line-height: 1.3;
+  }
+  .cover-subtitle {
+    font-size: 12pt;
+    letter-spacing: 3pt;
+    margin-top: 5mm;
+    color: #555;
+  }
+  .cover-info {
+    margin: 24mm auto 0;
+    font-size: 12pt;
+    line-height: 2.2;
+    text-align: left;
+    width: 78%;
+  }
+  .cover-info .info-row {
+    display: flex;
+    align-items: baseline;
+    margin-bottom: 4mm;
+  }
+  .cover-info .label {
+    flex: 0 0 9em;       /* 固定宽度，让所有下划线起点对齐 */
+    color: #333;
+    white-space: nowrap;
+    text-align-last: justify;
+    padding-right: 4pt;
+  }
+  .cover-info .underline {
+    flex: 1 1 auto;
+    border-bottom: 0.8pt solid #333;
+    margin-left: 6pt;
+    padding: 0 4pt 1pt;
+    font-size: 11.5pt;
+    color: #1a1a1a;
+    line-height: 1.6;
+    white-space: nowrap;
+    min-height: 1.6em;
+  }
+  .cover-bottom {
+    width: 100%;
+    text-align: center;
+    margin-top: auto;
+  }
+  .cover-bottom .city {
+    font-size: 12pt;
+    letter-spacing: 6pt;
+    margin-bottom: 3mm;
+  }
+  .cover-bottom .date {
+    font-size: 11pt;
+    letter-spacing: 4pt;
+    color: #555;
+  }
+
+  /* 正文 */
+  main { padding: 0; }
+
+  h1.contract-title {
+    text-align: center;
+    font-family: "STSong", "SimSun", "宋体", serif;
+    font-size: 22pt;
+    font-weight: bold;
+    letter-spacing: 12pt;
+    margin: 0 0 6mm;
+    padding-left: 12pt;
+  }
+
+  .contract-no {
+    text-align: center;
+    font-size: 10.5pt;
+    color: #555;
+    margin-bottom: 8mm;
+    letter-spacing: 1pt;
+  }
+
+  .divider {
+    border: 0;
+    border-top: 0.6pt solid #1a1a1a;
+    margin: 6mm 0 6mm;
+  }
+
+  /* 签约方信息块 */
+  .party-block {
+    margin: 4mm 0;
+    padding: 4mm 6mm;
+    background: #fafafa;
+    border-left: 3pt solid #1a1a1a;
+  }
+  .party-block .party-title {
+    font-weight: bold;
+    font-size: 12pt;
+    margin-bottom: 3mm;
+    display: block;
+  }
+  .party-block .party-note {
+    font-size: 10pt;
+    color: #666;
+    font-weight: normal;
+    margin-left: 4pt;
+  }
+  .party-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: nowrap;
+    margin: 2mm 0;
+    line-height: 2;
+  }
+  .party-row .field-label {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    color: #333;
+  }
+  .party-row .field-value {
+    flex: 1 1 auto;
+    border-bottom: 0.6pt solid #333;
+    margin: 0 8pt 0 4pt;
+    min-height: 1.6em;
+    padding-bottom: 1pt;
+    min-width: 4em;
+  }
+  .party-row .field-label.narrow { flex-basis: 6em; }
+
+  /* 多列：把同一逻辑行拆成多列字段 */
+  .party-row.cols {
+    display: grid;
+    grid-template-columns: 4em 1fr 5em 1.5fr 5em 1fr;
+    column-gap: 6pt;
+    align-items: baseline;
+  }
+  .party-row.cols .field-label {
+    text-align-last: justify;
+    padding-right: 4pt;
+  }
+  .party-row.cols .field-value {
+    border-bottom: 0.6pt solid #333;
+    min-height: 1.6em;
+    padding-bottom: 1pt;
+    margin: 0;
+  }
+  .party-row.single {
+    display: grid;
+    grid-template-columns: 5em 1fr;
+    column-gap: 4pt;
+    align-items: baseline;
+  }
+  .party-row.single .field-label {
+    text-align-last: justify;
+    padding-right: 4pt;
+  }
+  .party-row.single .field-value {
+    border-bottom: 0.6pt solid #333;
+    min-height: 1.6em;
+    padding-bottom: 1pt;
+  }
+  .underline {
+    display: inline-block;
+    min-width: 9em;
+    border-bottom: 0.6pt solid #333;
+    padding: 0 4pt;
+    height: 1.4em;
+  }
+  .underline.short { min-width: 6em; }
+  .underline.long { min-width: 14em; }
+  .underline.xlong { min-width: 22em; }
+
+  /* 序言段 */
+  .preamble {
+    margin: 6mm 0 4mm;
+    text-indent: 2em;
+    line-height: 2;
+  }
+
+  /* 章节标题 */
+  h2.section {
+    font-size: 14pt;
+    font-weight: bold;
+    margin: 9mm 0 4mm;
+    padding: 2mm 0 2mm 4mm;
+    border-left: 4pt solid #1a1a1a;
+    background: linear-gradient(to right, #f4f4f4 0%, transparent 80%);
+    page-break-after: avoid;
+  }
+
+  /* 段落 */
+  p.clause {
+    margin: 2mm 0;
+    text-indent: 2em;
+    text-align: justify;
+  }
+  p.clause-no-indent {
+    margin: 2mm 0;
+    text-align: justify;
+  }
+  .sub-clause {
+    margin: 1.5mm 0 1.5mm 2em;
+    text-align: justify;
+  }
+  .sub-clause-2 {
+    margin: 1.5mm 0 1.5mm 4em;
+    text-align: justify;
+  }
+
+  strong { font-weight: bold; }
+  em { font-style: normal; color: #c00; font-weight: bold; }
+
+  /* 表格 */
+  table.rent-table, table.handover-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4mm 0;
+    font-size: 10.5pt;
+    page-break-inside: avoid;
+  }
+  table.rent-table th, table.rent-table td,
+  table.handover-table th, table.handover-table td {
+    border: 0.6pt solid #333;
+    padding: 2.5mm 3mm;
+    text-align: center;
+    vertical-align: middle;
+  }
+  table.rent-table th, table.handover-table th {
+    background: #ececec;
+    font-weight: bold;
+  }
+  table.rent-table tr:nth-child(even) td { background: #fafafa; }
+  table.rent-table .price { font-weight: bold; color: #1a1a1a; }
+
+  /* 引用框（账户信息）*/
+  .info-box {
+    margin: 3mm 0 3mm 2em;
+    padding: 3mm 5mm;
+    background: #f5f5f5;
+    border-left: 2pt solid #888;
+    line-height: 2.2;
+  }
+
+  /* 签署页 */
+  .signature-section {
+    page-break-before: always;
+    padding-top: 8mm;
+  }
+  .signature-section h2.section {
+    text-align: center;
+    border: none;
+    background: none;
+    font-size: 18pt;
+    letter-spacing: 8pt;
+    padding-left: 8pt;
+    margin-bottom: 12mm;
+  }
+  .signature-block {
+    margin: 10mm 0;
+    padding: 6mm 8mm 8mm;
+    border: 0.8pt solid #333;
+    border-radius: 3pt;
+    line-height: 2.6;
+    page-break-inside: avoid;
+  }
+  .signature-block .role {
+    font-weight: bold;
+    font-size: 13pt;
+    margin-bottom: 3mm;
+    color: #1a1a1a;
+  }
+  .signature-block .stamp-area {
+    display: inline-block;
+    width: 28mm;
+    height: 28mm;
+    border: 0.6pt dashed #999;
+    text-align: center;
+    line-height: 28mm;
+    color: #aaa;
+    font-size: 9pt;
+    margin-left: 6mm;
+    vertical-align: middle;
+    border-radius: 50%;
+  }
+  .signature-row {
+    display: flex;
+    align-items: center;
+    margin: 2mm 0;
+  }
+  .signature-row .label {
+    flex: 0 0 8em;
+  }
+  .signature-row .underline {
+    flex: 1;
+  }
+
+  /* 附件页 */
+  .attachment-section {
+    page-break-before: always;
+    padding-top: 4mm;
+  }
+  .attachment-section h2 {
+    text-align: center;
+    font-size: 16pt;
+    font-weight: bold;
+    letter-spacing: 6pt;
+    margin: 0 0 4mm;
+    padding-left: 6pt;
+    border: none;
+    background: none;
+  }
+  .attachment-section h3 {
+    text-align: center;
+    font-size: 13pt;
+    margin: 0 0 6mm;
+    color: #333;
+    letter-spacing: 2pt;
+  }
+  .attachment-meta {
+    margin: 4mm 0;
+    line-height: 2.2;
+  }
+
+  /* 尾注 */
+  .footer-note {
+    margin-top: 12mm;
+    padding-top: 4mm;
+    border-top: 0.4pt dashed #888;
+    text-align: center;
+    font-size: 10pt;
+    color: #555;
+    font-style: italic;
+  }
+
+  /* 防止部分元素被切断 */
+  table, .signature-block, .info-box, h2.section { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ============ 封面 ============ -->
+<section class="cover">
+  <div class="cover-top">
+    <div class="cover-decor-top"></div>
+    <h1>场地租赁合同</h1>
+    <div class="cover-subtitle">VENUE LEASE AGREEMENT</div>
+    <div class="cover-decor-bottom"></div>
+  </div>
+
+  <div class="cover-info">
+    <div class="info-row"><span class="label">出租方（甲方）：</span><span class="underline"></span></div>
+    <div class="info-row"><span class="label">承租方（乙方）：</span><span class="underline"></span></div>
+    <div class="info-row"><span class="label">租赁场地：</span><span class="underline">龙泉驿区天鹅西湖南路 333 号 2 栋 3 楼 1 号</span></div>
+    <div class="info-row"><span class="label">合同编号：</span><span class="underline">001</span></div>
+    <div class="info-row"><span class="label">签订日期：</span><span class="underline">　　　 年　 　月　 　日</span></div>
+  </div>
+
+  <div class="cover-bottom">
+    <div class="city">中　国　·　成　都</div>
+    <div class="date">二〇二六年</div>
+  </div>
+</section>
+
+
+<!-- ============ 正文 ============ -->
+<main>
+
+<h1 class="contract-title">场地租赁合同</h1>
+<div class="contract-no">合同编号：001</div>
+<hr class="divider">
+
+<div class="party-block">
+  <span class="party-title">出租方（甲方）</span>
+  <div class="party-row single">
+    <span class="field-label">姓　　名</span>
+    <span class="field-value"></span>
+  </div>
+  <div class="party-row single">
+    <span class="field-label">证件号码</span>
+    <span class="field-value"></span>
+  </div>
+  <div class="party-row single">
+    <span class="field-label">联系地址</span>
+    <span class="field-value"></span>
+  </div>
+  <div class="party-row single">
+    <span class="field-label">联系电话</span>
+    <span class="field-value"></span>
+  </div>
+  <div style="font-size: 9.5pt; color: #666; margin-top: 1mm; line-height: 1.6;">
+    （证件号码：自然人填身份证号；企业填统一社会信用代码）
+  </div>
+</div>
+
+<div class="party-block">
+  <span class="party-title">承租方（乙方）</span>
+  <div class="party-row single">
+    <span class="field-label">姓　　名</span>
+    <span class="field-value"></span>
+  </div>
+  <div class="party-row single">
+    <span class="field-label">身份证号</span>
+    <span class="field-value"></span>
+  </div>
+  <div class="party-row single">
+    <span class="field-label">联系电话</span>
+    <span class="field-value"></span>
+  </div>
+  <div class="party-row single">
+    <span class="field-label">通讯地址</span>
+    <span class="field-value">成都市龙泉驿区天鹅西湖南路 333 号 2 栋 3 楼 1 号</span>
+  </div>
+</div>
+
+<p class="preamble">根据《中华人民共和国民法典》及相关法律法规之规定，甲乙双方在平等、自愿、协商一致的基础上，就甲方将其合法拥有的房屋出租给乙方使用相关事宜，订立本合同，以兹共同遵守。</p>
+
+<h2 class="section">第一条　房屋基本情况</h2>
+<p class="clause">1.1　<strong>房屋坐落：</strong>成都市龙泉驿区天鹅西湖南路 333 号 2 栋 3 楼 1 号（以下简称"租赁房屋"）。</p>
+<p class="clause">1.2　<strong>建筑面积：</strong>约<span class="underline short"></span>平方米，以《房屋所有权证》或《不动产权证》登记面积为准。</p>
+<p class="clause">1.3　<strong>房屋结构与现状：</strong>详见附件一《房屋现状交接清单》（含墙、地、顶、门窗、水电、空调、洁具、消防设施等的现状描述及照片）。</p>
+<p class="clause">1.4　<strong>房屋权属：</strong>甲方保证对租赁房屋拥有合法的所有权或处分权，且房屋不存在产权纠纷、查封、抵押影响出租使用等情形。如租赁房屋存在抵押，甲方应在签约前以书面形式告知乙方并出具抵押权人书面同意出租的文件。</p>
+<p class="clause">1.5　<strong>附属设施移交：</strong>甲方应在交付日前完成房屋及附属设施的清洁，水、电、燃气、网络等线路应处于可正常使用状态。</p>
+
+<h2 class="section">第二条　租赁用途</h2>
+<p class="clause">2.1　乙方租赁本房屋用于<strong>教育培训及相关配套服务</strong>。乙方有权根据经营需要在本用途范围内自主开展业务，无需另行征得甲方同意。</p>
+<p class="clause">2.2　甲方知悉并确认上述用途，承诺租赁房屋的房屋用途、产权性质、消防设计及周边环境符合上述经营要求；甲方不得以使用用途为由解除合同、要求加租或要求乙方变更经营内容。</p>
+
+<h2 class="section">第三条　租赁期限及交付</h2>
+<p class="clause">3.1　<strong>租赁期限：</strong>自<span class="underline short"></span>年<span class="underline short"></span>月<span class="underline short"></span>日起至<span class="underline short"></span>年<span class="underline short"></span>月<span class="underline short"></span>日止，共 <strong>5 年（60 个月）</strong>。</p>
+<p class="clause">3.2　<strong>装修免租期：</strong>自房屋实际交付之日起 <strong>30 日</strong> 为乙方装修筹备免租期，免租期内乙方不支付租金，但应自行承担水、电及其他实际产生的费用。</p>
+<p class="clause">3.3　<strong>计租起始日：</strong>装修免租期届满次日起开始计算租金，即<span class="underline short"></span>年<span class="underline short"></span>月<span class="underline short"></span>日为首期租金起算日。</p>
+<p class="clause">3.4　<strong>交付方式：</strong>双方签订本合同并由乙方支付首期款项后<span class="underline short"></span>日内，甲方将房屋钥匙交付乙方，并签署《房屋现状交接清单》（附件一）。</p>
+
+<h2 class="section">第四条　租金</h2>
+<p class="clause">4.1　<strong>月租金标准：</strong>经双方协商确定，租赁房屋月租金为人民币 <strong>壹万壹仟元整（¥11,000.00 元 / 月）</strong>，5 年（60 个月）租期内固定不变。</p>
+<p class="clause">4.2　上述租金已含房屋税金（房产税、土地使用税等），由甲方负责依法缴纳。如乙方需要增值税发票，由甲方依法依规开具，乙方协助提供必要资料。</p>
+
+<h2 class="section">第五条　押金、租金支付方式</h2>
+<p class="clause">5.1　<strong>履约押金：</strong>乙方应于本合同签订之日起<span class="underline short"></span>日内向甲方支付相当于 <strong>1 个月租金</strong> 的履约押金，即人民币 <strong>壹万壹仟元整（¥11,000.00）</strong>。</p>
+<p class="clause">5.2　押金作为乙方履行本合同之担保，乙方未按约支付租金、水电费、违约金或造成房屋损坏等情形时，甲方可直接从押金中扣除；扣除后乙方应在 7 日内补足押金至原额。</p>
+<p class="clause">5.3　合同期满或正常解除且乙方无任何违约或欠费情形的，甲方应在房屋交还后 <strong>7 个工作日内</strong> 一次性无息退还全部押金。</p>
+<p class="clause">5.4　<strong>租金支付方式：</strong>采用 <strong>押一付三</strong>（押 1 月、付 3 月）方式，即每次支付 3 个月租金为一个支付周期。</p>
+<p class="clause">5.5　<strong>首期款项：</strong>乙方应于本合同签订之日起 3 日内一次性支付：履约押金（11,000 元）+ 首季度租金（33,000 元）= 合计人民币 <strong>肆万肆仟元整（¥44,000.00）</strong>。</p>
+<p class="clause">5.6　<strong>后续支付：</strong>乙方应于每个支付周期届满前 <strong>7 日</strong> 支付下一周期租金，逾期 <span class="underline short"></span>（建议 7）日以上的，按第十条违约责任处理。</p>
+<p class="clause">5.7　<strong>支付方式：</strong>通过银行转账方式支付至甲方指定账户：</p>
+<div class="info-box">
+  户　　名：<span class="underline long"></span><br>
+  开 户 行：<span class="underline long"></span><br>
+  账　　号：<span class="underline long"></span>
+</div>
+<p class="clause">转账备注须注明"租金 + 月份"或"押金"。如甲方更换收款账户，应至少提前 5 日书面通知乙方，否则乙方按原账户支付视为已履行付款义务。</p>
+
+<h2 class="section">第六条　其他费用承担</h2>
+<p class="clause">6.1　<strong>乙方承担：</strong>租赁期内由乙方实际使用产生的水费、电费、燃气费、网络费、固定电话费、物业管理费、卫生费、垃圾清运费、空调及其他设备运行费用等。</p>
+<p class="clause">6.2　<strong>甲方承担：</strong>房屋及小区配套相关的房屋税费、土地使用税、大修基金、产权人应缴纳的物业费基础部分（如有）。</p>
+<p class="clause">6.3　乙方应按物业、供水、供电等相关单位的要求按时缴纳相关费用，并保留缴费凭证以备查验。</p>
+
+<h2 class="section">第七条　甲方权利与义务</h2>
+<p class="clause">7.1　甲方保证对租赁房屋有合法出租权利，且房屋及配套设施符合 <strong>结构安全、消防安全</strong> 等法律法规要求；甲方应配合乙方查阅消防设计、竣工验收备案等相关文件。</p>
+<p class="clause">7.2　甲方协助乙方办理与租赁房屋经营相关的行政手续，包括但不限于：</p>
+<p class="sub-clause">(a) 出具《房屋租赁证明》《产权证明复印件加盖产权人确认章》《同意作为住所（经营场所）使用证明》等用于乙方办理 <strong>营业执照、民办学校办学许可证、消防安全检查合格证</strong> 等所需的证明文件；</p>
+<p class="sub-clause">(b) 配合乙方办理 <strong>消防验收、消防备案</strong> 所需的产权方签字盖章手续；</p>
+<p class="sub-clause">(c) 在乙方需要时协助提供租金发票或合规付款凭证。</p>
+<p class="clause">7.3　甲方应保证房屋主体结构、外立面、屋面、共用部分及房屋自身原有的水电主管线、消防设施等的完好，并承担相应的维护、维修责任；非乙方原因导致上述部分损坏的，甲方应在接到乙方通知后 7 日内修复完毕，紧急情况（如漏水、电路故障、消防设施失效）应在 <strong>24 小时内响应</strong>。</p>
+<p class="clause">7.4　甲方在租赁期内不得无故进入租赁房屋。如确需检查、维修，应至少提前 24 小时通知乙方，并尽量避开教学时段；紧急情况除外。</p>
+<p class="clause">7.5　甲方在租赁期内不得擅自将房屋抵押、转让；如确需转让，应提前 30 日书面通知乙方，且受让方应承诺继续履行本合同所有条款（"<strong>买卖不破租赁</strong>"）。</p>
+
+<h2 class="section">第八条　乙方权利与义务</h2>
+<p class="clause">8.1　乙方应按本合同约定按时足额支付租金及押金，并合理使用租赁房屋及附属设施。</p>
+<p class="clause">8.2　<strong>装修与改造：</strong></p>
+<p class="sub-clause">(a) 乙方有权根据经营需要，对房屋内部进行装饰装修（包括但不限于隔断、吊顶、地面、墙面、给排水改造、强弱电改造、空调安装、消防末端改造等），但不得损坏房屋主体结构和承重结构。涉及主体结构改动的，须事先取得甲方书面同意。</p>
+<p class="sub-clause">(b) 乙方装修方案及消防图纸报有关主管部门审查的，甲方应配合签字盖章。</p>
+<p class="sub-clause">(c) 乙方在租赁房屋内安装、添置的可移动设施设备（如桌椅、教具、电脑、监控、空调外置部分、活动家具、装饰品、玩具、书籍等）均归乙方所有，合同终止时乙方有权拆除带走，但应将房屋恢复至不影响甲方再次出租的合理状态（正常使用磨损除外）。</p>
+<p class="sub-clause">(d) 乙方对房屋的固定装修部分（如地面、墙面、吊顶、隔墙、固定柜体、强弱电改造、给排水改造），合同正常届满或非乙方过错解除时，甲方无需作价补偿，由乙方决定是否拆除并恢复原状；甲方书面同意保留的，无偿归甲方所有。</p>
+<p class="clause">8.3　乙方应妥善使用并爱护租赁房屋及附属设施，因乙方使用不当造成的损坏，由乙方负责修复或赔偿。</p>
+<p class="clause">8.4　乙方应自行办理与经营相关的全部资质证照（营业执照、办学许可证、消防安全检查合格证等），并依法依规开展经营活动；因乙方经营行为产生的法律责任由乙方自行承担。</p>
+<p class="clause">8.5　<strong>转租与共用：</strong></p>
+<p class="sub-clause">(a) 乙方未经甲方书面同意，不得将租赁房屋整体转租给与其经营完全无关的第三方；</p>
+<p class="sub-clause">(b) 乙方有权在不改变租赁用途的前提下，与其关联机构、合作教师、共同经营主体共同使用租赁房屋（如以乙方设立或控股的教育公司名义开展经营、共同经营合作课程等），无需另行征得甲方同意，但乙方应将相关情况书面告知甲方。</p>
+<p class="clause">8.6　乙方应遵守消防安全、治安管理、环境保护等相关法规，不得在房屋内存放易燃易爆、有毒有害等违禁物品，不得从事任何违法活动。</p>
+
+<h2 class="section">第九条　续租优先权</h2>
+<p class="clause">9.1　租赁期满，乙方在同等条件下享有<strong>优先续租权</strong>。</p>
+<p class="clause">9.2　甲方如愿意续租，应于本合同期满前 <strong>3 个月</strong> 书面通知乙方续租条件；乙方应于收到通知后 30 日内书面答复是否续租。续租租金及其他条款由双方届时另行协商确定。</p>
+<p class="clause">9.3　甲方如不再出租或拟另行出租给第三方，应于本合同期满前 <strong>3 个月</strong> 书面通知乙方；甲方在合同期满后一年内将房屋出租给第三方的，相同条件下乙方仍享有优先承租权。</p>
+
+<h2 class="section">第十条　违约责任</h2>
+<p class="clause">10.1　<strong>乙方逾期支付租金：</strong>每逾期 1 日，乙方应向甲方支付应付未付金额 <strong>0.5‰</strong> 的违约金。逾期超过 <strong>15 日</strong> 仍未支付的，甲方有权单方解除合同、扣除全部押金，并要求乙方腾退房屋；由此造成甲方损失的，乙方应另行赔偿。</p>
+<p class="clause">10.2　<strong>甲方违约：</strong></p>
+<p class="sub-clause">(a) 甲方未按约交付房屋或交付房屋不符合约定，每逾期 1 日按月租金 1‰ 向乙方支付违约金，逾期超过 30 日的，乙方有权解除合同，甲方应退还全部已收款项并<strong>双倍返还押金</strong>；</p>
+<p class="sub-clause">(b) 甲方在租赁期内单方解除合同或将房屋另行出租给第三方导致乙方无法继续使用的，应退还乙方已支付未使用部分的租金、<strong>双倍返还押金</strong>，并按未履行租期的 <strong>2 个月月租金</strong> 向乙方支付违约金；</p>
+<p class="sub-clause">(c) 甲方因自身原因未按本合同第七条第 7.2 款配合办理资质证照所需材料，导致乙方无法办理或被吊销相关证照的，甲方应承担乙方因此产生的直接损失，乙方有权解除合同并要求退还剩余租金、双倍返还押金。</p>
+<p class="clause">10.3　<strong>装修补偿（适用于甲方违约导致解除）：</strong>因甲方违约导致合同提前解除的，甲方除承担上述违约责任外，还应根据乙方装修实际投入金额、剩余租期占总租期的比例向乙方支付装修补偿款，计算公式为：</p>
+<div class="info-box" style="text-align: center; font-style: italic; line-height: 2;">
+  装修补偿款 ＝ 装修实际投入总额 × （剩余租期月数 ÷ 总租期月数）
+</div>
+<p class="clause">10.4　<strong>违约金不足以弥补损失的</strong>，守约方有权要求违约方另行赔偿损失。</p>
+
+<h2 class="section">第十一条　不可抗力与情势变更</h2>
+<p class="clause">11.1　因发生地震、洪水、火灾（非任何一方过错）等不可抗力，致使本合同无法履行或部分无法履行的，双方均不承担违约责任，并应在 30 日内协商减租、缓交或解除合同事宜。</p>
+<p class="clause">11.2　因 <strong>政府征收、政策调整、重大公共卫生事件</strong>（含但不限于疫情防控停业要求）等导致租赁房屋无法继续作为教育培训用途使用的：</p>
+<p class="sub-clause">(a) 因政府明令停业期间，乙方实际未使用租赁房屋的，租金按 <strong>减半</strong> 计收；停业超过 30 天的，停业期租金<strong>全免</strong>；</p>
+<p class="sub-clause">(b) 因政策调整导致租赁用途不再合法且无替代方案的，任一方有权书面通知对方解除合同，互不承担违约责任，已支付未使用的租金及押金应予退还。</p>
+
+<h2 class="section">第十二条　合同变更与解除</h2>
+<p class="clause">12.1　本合同的变更、补充须由双方协商一致并签订书面协议。</p>
+<p class="clause">12.2　除本合同其他条款另有约定外，下列情形之一发生时，受影响方有权单方解除本合同：</p>
+<p class="sub-clause">(a) 因不可抗力或情势变更导致合同目的无法实现；</p>
+<p class="sub-clause">(b) 一方根本违约且经书面催告后 15 日内未予改正。</p>
+<p class="clause">12.3　合同终止时，乙方应在<span class="underline short"></span>（建议 15）日内腾空房屋并办理移交手续。逾期未腾空的，乙方应按 <strong>日租金 2 倍</strong> 向甲方支付占用费。</p>
+
+<h2 class="section">第十三条　争议解决</h2>
+<p class="clause">13.1　因履行本合同发生争议，双方应友好协商解决；协商不成的，任一方均可向 <strong>租赁房屋所在地有管辖权的人民法院</strong>（成都市龙泉驿区人民法院）提起诉讼。</p>
+<p class="clause">13.2　本合同适用中华人民共和国法律。</p>
+
+<h2 class="section">第十四条　其他约定</h2>
+<p class="clause">14.1　本合同的附件作为本合同不可分割的一部分，与正文具有同等法律效力。附件包括：</p>
+<p class="sub-clause">附件一：《房屋现状交接清单》（含照片）</p>
+<p class="sub-clause">附件二：《房屋产权证 / 不动产权证复印件》</p>
+<p class="sub-clause">附件三：《甲方身份证明复印件》</p>
+<p class="sub-clause">附件四：《同意作为经营场所使用证明》</p>
+<p class="clause">14.2　本合同自甲乙双方签字（盖章）之日起生效。</p>
+<p class="clause">14.3　本合同一式<span class="underline short"></span>（建议 4）份，甲方持<span class="underline short"></span>（建议 1）份，乙方持<span class="underline short"></span>（建议 2）份，办理资质备案<span class="underline short"></span>（建议 1）份，每份具有同等法律效力。</p>
+<p class="clause">14.4　本合同未尽事宜，由甲乙双方另行协商签订补充协议，补充协议与本合同具有同等法律效力。</p>
+
+<!-- ============ 签署页 ============ -->
+<section class="signature-section">
+  <h2 class="section">签　署　页</h2>
+
+  <p style="text-align: center; color: #666; font-size: 10.5pt; margin-bottom: 8mm;">
+    （以下空白处由甲乙双方签字、盖章、按手印之用）
+  </p>
+
+  <div class="signature-block">
+    <div class="role">出租方（甲方）：
+      <span class="stamp-area">公章 / 私章</span>
+    </div>
+    <div class="signature-row">
+      <span class="label">签字（盖章）：</span>
+      <span class="underline" style="min-width: 22em;"></span>
+    </div>
+    <div class="signature-row">
+      <span class="label">身 份 证 号：</span>
+      <span class="underline" style="min-width: 22em;"></span>
+    </div>
+    <div class="signature-row">
+      <span class="label">签 署 日 期：</span>
+      <span style="margin-left: 4pt;">　　　　 年　 　月　 　日</span>
+    </div>
+  </div>
+
+  <div class="signature-block">
+    <div class="role">承租方（乙方）：
+      <span class="stamp-area">手 印</span>
+    </div>
+    <div class="signature-row">
+      <span class="label">签字（按手印）：</span>
+      <span class="underline" style="min-width: 22em;"></span>
+    </div>
+    <div class="signature-row">
+      <span class="label">身 份 证 号：</span>
+      <span class="underline" style="min-width: 22em;"></span>
+    </div>
+    <div class="signature-row">
+      <span class="label">签 署 日 期：</span>
+      <span style="margin-left: 4pt;">　　　　 年　 　月　 　日</span>
+    </div>
+  </div>
+
+</section>
+
+<!-- ============ 附件一 ============ -->
+<section class="attachment-section">
+  <h2>附件一</h2>
+  <h3>房屋现状交接清单</h3>
+
+  <div class="attachment-meta">
+    <strong>交接时间：</strong><span class="underline" style="min-width: 12em;"></span>
+    <strong>交接地点：</strong><span class="underline" style="min-width: 18em;">龙泉驿区天鹅西湖南路 333 号 2 栋 3 楼 1 号</span>
+  </div>
+
+  <table class="handover-table">
+    <thead>
+      <tr>
+        <th style="width: 8%;">序号</th>
+        <th style="width: 26%;">项目</th>
+        <th style="width: 12%;">数量</th>
+        <th style="width: 30%;">现状描述（完好 / 损坏 / 缺失）</th>
+        <th>备注</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>入户门 / 锁具</td><td></td><td></td><td></td></tr>
+      <tr><td>2</td><td>室内门</td><td></td><td></td><td></td></tr>
+      <tr><td>3</td><td>窗户 / 玻璃</td><td></td><td></td><td></td></tr>
+      <tr><td>4</td><td>墙面</td><td></td><td></td><td></td></tr>
+      <tr><td>5</td><td>地面</td><td></td><td></td><td></td></tr>
+      <tr><td>6</td><td>吊顶</td><td></td><td></td><td></td></tr>
+      <tr><td>7</td><td>配电箱 / 强电线路</td><td></td><td></td><td></td></tr>
+      <tr><td>8</td><td>弱电 / 网络接入</td><td></td><td></td><td></td></tr>
+      <tr><td>9</td><td>给排水管线</td><td></td><td></td><td></td></tr>
+      <tr><td>10</td><td>卫生间洁具</td><td></td><td></td><td></td></tr>
+      <tr><td>11</td><td>中央空调 / 分体空调</td><td></td><td></td><td></td></tr>
+      <tr><td>12</td><td>消防喷淋 / 烟感 / 应急照明</td><td></td><td></td><td></td></tr>
+      <tr><td>13</td><td>燃气接口（如有）</td><td></td><td></td><td></td></tr>
+      <tr><td>14</td><td>电表底数</td><td>　　 度</td><td></td><td></td></tr>
+      <tr><td>15</td><td>水表底数</td><td>　　 m³</td><td></td><td></td></tr>
+      <tr><td>16</td><td>燃气表底数（如有）</td><td>　　 m³</td><td></td><td></td></tr>
+      <tr><td>17</td><td>钥匙数量</td><td>　　 把</td><td></td><td></td></tr>
+      <tr><td>18</td><td>其他设备 / 家具</td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top: 14mm; line-height: 3.2;">
+    <strong>双方签字确认：</strong><br>
+    <span style="display: inline-block; margin-right: 8em;">甲　方：<span class="underline" style="min-width: 14em;"></span></span>
+    <span style="display: inline-block;">乙　方：<span class="underline" style="min-width: 14em;"></span></span>
+  </div>
+
+  <div class="footer-note">
+    本合同由甲乙双方在自愿、平等基础上协商一致后签订，双方均已仔细阅读并完全理解全部条款的法律含义。
+  </div>
+</section>
+
+</main>
+</body>
+</html>
